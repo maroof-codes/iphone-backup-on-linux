@@ -10,7 +10,7 @@ Best part? It uses no network, no cloud storage, nothing. Just your iPhone, the 
 Honestly, I made this just for myself because I was tired of dealing with the mess every time. if it helps you too, feel free to use it and tweak it however you want.
 
 ---
-
+![Screenshot](image.png)
 ## Requirements
 
 - Ubuntu 20.04+
