@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPhone Backup Offline Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="app-body" style="height:100vh;display:flex;flex-direction:column;overflow:hidden;">
+
+    <!-- Header -->
+    <header class="app-header" style="flex:none;padding:12px 20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <img src="../build/icon.png" class="app-icon" alt="iPhone Backup Offline Manager" style="object-fit:contain;padding:3px;">
+                <div>
+                    <div class="app-title">iPhone Backup Offline Manager</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <button id="checkDeviceBtn" class="check-btn">Check Device</button>
+                <div id="deviceStatus" class="device-status status-disconnected">
+                    <span id="statusDot" class="status-dot"></span>
+                    <span id="statusText">No iPhone detected</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Body -->
+    <div style="flex:1;display:flex;overflow:hidden;">
+
+        <!-- Sidebar -->
+        <aside class="app-sidebar" style="display:flex;flex-direction:column;overflow-y:auto;">
+
+            <!-- Pipeline -->
+            <div class="sidebar-section">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                    <span class="label-caps">Pipeline</span>
+                    <span id="pipelineStatus" class="text-faint" style="font-size:13px;">idle</span>
+                </div>
+                <div id="pipelineSteps" style="display:flex;gap:5px;"></div>
+            </div>
+
+            <!-- Steps -->
+            <div id="stepsPanel" class="sidebar-section"
+                style="flex:1;display:flex;flex-direction:column;gap:6px;border-bottom:none;">
+                <span class="label-caps" style="margin-bottom:4px;">Steps</span>
+
+                <!-- Mount -->
+                <div class="step-row" id="step-row-0">
+                    <div class="step-info">
+                        <span class="step-num">1</span>
+                        <div style="flex:1;min-width:0;">
+                            <div class="step-label">Mount iPhone</div>
+                            <div class="step-sub">connect via ifuse</div>
+                        </div>
+                        <span class="step-badge" id="badge-0" style="display:none;"></span>
+                    </div>
+                    <div class="step-actions">
+                        <button class="step-run-btn" id="mountBtn" data-step="0" title="Run">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M5 3l14 9-14 9V3z" />
+                            </svg>
+                        </button>
+                        <button class="step-stop-btn" id="mountStopBtn" data-step="0" title="Stop"
+                            style="display:none;">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="4" y="4" width="16" height="16" rx="2" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Import (with options) -->
+                <div class="import-card">
+                    <div class="step-row" id="step-row-1" style="border-radius:0;border:none;">
+                        <div class="step-info">
+                            <span class="step-num">2</span>
+                            <div style="flex:1;min-width:0;">
+                                <div class="step-label">Import RAW</div>
+                                <div class="step-sub">copy DCIM via rsync</div>
+                            </div>
+                            <span class="step-badge" id="badge-1" style="display:none;"></span>
+                        </div>
+                        <div class="step-actions">
+                            <button class="step-run-btn" id="importBtn" data-step="1" title="Run">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M5 3l14 9-14 9V3z" />
+                                </svg>
+                            </button>
+                            <button class="step-stop-btn" id="importStopBtn" data-step="1" title="Stop"
+                                style="display:none;">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                                    <rect x="4" y="4" width="16" height="16" rx="2" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="import-options" style="display:flex;flex-direction:column;gap:10px;">
+                        <div>
+                            <label class="field-label" style="margin-bottom:5px;">Destination folder</label>
+                            <div style="display:flex;gap:6px;">
+                                <div class="dest-display"
+                                    style="flex:1;display:flex;align-items:center;gap:6px;min-width:0;">
+                                    <span id="importDestDisplay" class="dest-text">~/Pictures/iPhone_RAW</span>
+                                </div>
+                                <button id="selectImportDestBtn" class="browse-btn">Browse</button>
+                            </div>
+                            <input type="hidden" id="importDest">
+                        </div>
+                        <div>
+                            <div
+                                style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+                                <label class="field-label">Date range <span class="text-faint">(optional)</span></label>
+                                <button id="clearDatesBtn" class="clear-btn">Clear</button>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <input type="date" id="dateFrom" class="date-input" style="flex:1;">
+                                <span class="text-faint" style="font-size:13px;flex-shrink:0;">→</span>
+                                <input type="date" id="dateTo" class="date-input" style="flex:1;">
+                            </div>
+                            <p id="dateRangeHint" class="date-hint" style="display:none;">Start date must be before end
+                                date</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Clean -->
+                <div class="step-row" id="step-row-2">
+                    <div class="step-info">
+                        <span class="step-num">3</span>
+                        <div style="flex:1;min-width:0;">
+                            <div class="step-label">Clean Files</div>
+                            <div class="step-sub">remove AAE, THM, aux…</div>
+                        </div>
+                        <span class="step-badge" id="badge-2" style="display:none;"></span>
+                    </div>
+                    <div class="step-actions">
+                        <button class="step-run-btn" id="cleanBtn" data-step="2" title="Run">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M5 3l14 9-14 9V3z" />
+                            </svg>
+                        </button>
+                        <button class="step-stop-btn" id="cleanStopBtn" data-step="2" title="Stop"
+                            style="display:none;">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="4" y="4" width="16" height="16" rx="2" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dedupe -->
+                <div class="step-row" id="step-row-3">
+                    <div class="step-info">
+                        <span class="step-num">4</span>
+                        <div style="flex:1;min-width:0;">
+                            <div class="step-label">Deduplicate</div>
+                            <div class="step-sub">remove duplicates by hash</div>
+                        </div>
+                        <span class="step-badge" id="badge-3" style="display:none;"></span>
+                    </div>
+                    <div class="step-actions">
+                        <button class="step-run-btn" id="dedupeBtn" data-step="3" title="Run">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M5 3l14 9-14 9V3z" />
+                            </svg>
+                        </button>
+                        <button class="step-stop-btn" id="dedupeStopBtn" data-step="3" title="Stop"
+                            style="display:none;">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="4" y="4" width="16" height="16" rx="2" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Convert -->
+                <div class="step-row" id="step-row-4">
+                    <div class="step-info">
+                        <span class="step-num">5</span>
+                        <div style="flex:1;min-width:0;">
+                            <div class="step-label">Convert HEIC</div>
+                            <div class="step-sub">HEIC → JPG via heif-convert</div>
+                        </div>
+                        <span class="step-badge" id="badge-4" style="display:none;"></span>
+                    </div>
+                    <div class="step-actions">
+                        <button class="step-run-btn" id="convertBtn" data-step="4" title="Run">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M5 3l14 9-14 9V3z" />
+                            </svg>
+                        </button>
+                        <button class="step-stop-btn" id="convertStopBtn" data-step="4" title="Stop"
+                            style="display:none;">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="4" y="4" width="16" height="16" rx="2" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Run Full Pipeline -->
+            <div class="sidebar-section" style="margin-top:auto;">
+                <button id="pipelineBtn" class="run-btn"
+                    style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;">
+                    <svg id="pipelineIcon" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 3l14 9-14 9V3z" />
+                    </svg>
+                    <span id="pipelineBtnText">Run Full Pipeline</span>
+                </button>
+                <button id="cancelBtn" class="cancel-btn"
+                    style="width:100%;margin-top:8px;display:none;align-items:center;justify-content:center;gap:8px;">
+                    <svg width="13" height="13" fill="currentColor" viewBox="0 0 24 24">
+                        <rect x="4" y="4" width="16" height="16" rx="2" />
+                    </svg>
+                    Terminate Pipeline
+                </button>
+                <button id="openFolderBtn" class="check-btn"
+                    style="width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;">
+                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                    </svg>
+                    Open Imported Folder
+                </button>
+                <button id="unmountBtn" class="check-btn"
+                    style="width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;color:#f87171;border-color:rgba(239,68,68,0.3);">
+                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                    </svg>
+                    Unmount iPhone
+                </button>
+            </div>
+
+        </aside>
+
+        <!-- Log area -->
+        <main class="log-main" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+            <div class="log-toolbar" style="flex:none;display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span class="label-caps">Output Log</span>
+                    <span id="logCount" class="log-count">0 entries</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="filter-group" style="display:flex;">
+                        <button data-filter="all" class="filter-btn active-filter">All</button>
+                        <button data-filter="error" class="filter-btn">Errors</button>
+                    </div>
+                    <button id="clearLogBtn" class="clear-log-btn">Clear</button>
+                </div>
+            </div>
+            <div id="logOutput" class="log-output"
+                style="flex:1;overflow-y:auto;font-family:'JetBrains Mono',monospace;"></div>
+            <div class="status-bar" style="flex:none;display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:7px;">
+                    <span id="statusBarDot" class="statusbar-dot"></span>
+                    <span id="statusBarText" class="statusbar-text">ready</span>
+                </div>
+                <div id="activeOperation" class="statusbar-text"></div>
+                <div class="statusbar-text">
+                    built by <a href="https://www.marooflodi.com/" target="_blank" class="credit-link">Maroof</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" style="position:fixed;bottom:20px;right:20px;z-index:50;display:none;">
+        <div id="toastInner" class="toast-inner animate-slide-up" style="display:flex;align-items:center;gap:10px;">
+            <span id="toastIcon"></span>
+            <span id="toastMsg"></span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

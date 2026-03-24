@@ -1,0 +1,45 @@
+{
+    "name": "iBackupOffline",
+    "version": "1.0.0",
+    "description": "Desktop app for importing, cleaning, deduplicating, and converting iPhone photos and videos on Ubuntu",
+    "main": "main.js",
+    "scripts": {
+        "start": "electron . --no-sandbox",
+        "dev": "electron . --no-sandbox --inspect",
+        "dist": "electron-builder --linux AppImage"
+    },
+    "keywords": [
+        "electron",
+        "iphone",
+        "backup",
+        "ubuntu"
+    ],
+    "author": "Maroof Lodi - FSD",
+    "license": "MIT",
+    "build": {
+        "appId": "com.iBackupOffline.app",
+        "productName": "iBackupOffline",
+        "icon": "build/icon.png",
+        "directories": {
+            "output": "dist"
+        },
+        "files": [
+            "main.js",
+            "preload.js",
+            "renderer/**/*",
+            "services/**/*",
+            "node_modules/**/*"
+        ],
+        "linux": {
+            "target": "AppImage",
+            "category": "Utility",
+            "executableArgs": [
+                "--no-sandbox"
+            ]
+        }
+    },
+    "devDependencies": {
+        "electron": "^33.0.0",
+        "electron-builder": "^25.1.8"
+    }
+}
